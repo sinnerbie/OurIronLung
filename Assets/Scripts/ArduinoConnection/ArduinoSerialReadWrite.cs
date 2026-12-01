@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Collections;
 using System.Threading;
 using System.IO.Ports;
 using UnityEngine;
@@ -60,8 +61,8 @@ public class ArduinoSerialReadWrite : MonoBehaviour
                     if (toWrite != "")
                     {
                         serial.Write(toWrite);
+                        Debug.Log("Sent to arduino '" + toWrite + "'");
                         toWrite = "";
-                        Debug.Log("Sent to arduino");
                     }    
                 }
                 catch (System.Exception)

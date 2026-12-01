@@ -21,6 +21,9 @@ public class PlayerMovement : MonoBehaviour
     [Range(-1, 1)] public float tempMove = 0;
     [Range(-1, 1)] public float tempRotation = 0;
 
+    Vector3 prevPos;
+    Quaternion prevRot;
+
     public float force;
     public float rotSpeed = 2;
     public float currentRot;
@@ -136,5 +139,44 @@ public class PlayerMovement : MonoBehaviour
         _arduino.WriteToControler("U");
         alreadyCalibrating = false;
         StopCoroutine(doCheckCalibrate);
+    }
+
+    IEnumerator screenRoutine;
+
+    [ContextMenu("StartUpdatingScreen")]
+    public void StartUpdatingScreen()
+    {
+        screenRoutine = UpdatingScreen();
+        StartCoroutine(screenRoutine);
+    }
+
+    [ContextMenu("StopUpdatingScreen")]
+    public void StopUpdatingScreen()
+    {
+        StopCoroutine(screenRoutine);
+    }
+
+    IEnumerator UpdatingScreen()
+    {
+        while (_arduino.canRead)
+        {
+            yield return new WaitForSeconds(2);
+            string toWrite = "";
+            if (transform.position != prevPos)
+            {
+                toWrite += "Dx." + (int)transform.position.x + " y." + (int)transform.position.y;
+
+                prevPos = transform.position;
+            }
+            if (toWrite != "") toWrite += "\n";
+            if (transform.rotation != prevRot)
+            {
+                Debug.Log("Rotation is " + transform.eulerAngles.z);
+                toWrite += "C" + transform.eulerAngles.z;
+                prevRot = transform.rotation;
+            }
+            if (toWrite != "")
+                _arduino.WriteToControler(toWrite);
+        }
     }
 }

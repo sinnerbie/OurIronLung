@@ -1,4 +1,4 @@
-#include <Adafruit_LiquidCrystal.h>
+#include <LiquidCrystal_I2C.h>
 
 #include <MPU6500_WE.h>
 
@@ -8,15 +8,14 @@
 
 MPU6500_WE myMPU6500 = MPU6500_WE(MPU6500_ADDR);
 
-Adafruit_LiquidCrystal lcd(0);
-String compas = "-------N------NE-------E------SE-------S------SW-------W-------NW"; // length 65
+LiquidCrystal_I2C lcd(0x27,20,4);
 
 int buttonF = 8;
 int buttonB = 9;
 
 void setup() {
   Serial.begin(115200);
-  /*Serial.println(compas.length());
+  Serial.print("Starting");
   Wire.begin();
   if(!myMPU6500.init()){
     Serial.println("MPU6500 does not respond");
@@ -45,35 +44,40 @@ void setup() {
 
   myMPU6500.enableAccDLPF(true);
 
-  myMPU6500.setAccDLPF(MPU6500_DLPF_6);*/
+  myMPU6500.setAccDLPF(MPU6500_DLPF_6);
 
-  lcd.begin(16, 2);
-  for (int i = 0; i < 16; i++)
-    lcd.print(compas[i]);
+  lcd.init();
+  delay(1000);
+  lcd.backlight();
+  lcd.print("NW-----NN-----NE");
   lcd.setCursor(0, 1);
   lcd.print("x.000  y.000");
   delay(200);
 }
 
 void loop() {
-  /*if (Serial.available()>0){
+  if (Serial.available()>0){
     String input = Serial.readStringUntil('\n');
-    
-    if (input[0] == "C") {
+    if (input[0] == 'C') {
       String toWrite = input;
-      toWrite[0] = "";
+      toWrite.remove(0, 1);
       UpdateCompas(toWrite.toInt());
       delay(25);
     }
 
-    if (input[0] == "D") {
+    if (input[0] == 'D') {
       String toWrite = input;
-      toWrite[0] = "";
-      UpdatePosition(toWrite);
+      toWrite.remove(0, 1);
+      lcd.setCursor(0, 1);
+      lcd.print(toWrite);
       delay(25);
     }
+
+    if (input[0] == 'U') {
+      myMPU6500.autoOffsets();
+    }
   }
-  UpdateInputs();*/
+  UpdateInputs();
 }
 
 void UpdateInputs()
@@ -101,14 +105,32 @@ void UpdateInputs()
 }
 
 void UpdateCompas(int heading) {
-  int mappedHeading = map(0, 360, 0, 65, heading);
+  int mappedHeading = map(heading, 0, 360, 7, 0);
   lcd.setCursor(0,0);
-  lcd.print("");
-  for (int i = mappedHeading; i < 16; i++)
-    lcd.print(compas[i]);
-}
-
-void UpdatePosition(String toWrite) {
-  lcd.setCursor(0, 1);
-  lcd.print(toWrite);
+  switch (mappedHeading) {
+    case 0:
+      lcd.print("NW-----NN-----NE");
+      break;
+    case 1:
+      lcd.print("NN-----NE-----EE");
+      break;
+    case 2:
+      lcd.print("NE-----EE-----SE");
+      break;
+    case 3:
+      lcd.print("EE-----SE-----SS");
+      break;
+    case 4:
+      lcd.print("SE-----SS-----SW");
+      break;
+    case 5:
+      lcd.print("SS-----SW-----WW");
+      break;
+    case 6:
+      lcd.print("SW-----WW-----NW");
+      break;
+    case 7:
+      lcd.print("WW-----NW-----NN");
+      break;
+  }
 }
