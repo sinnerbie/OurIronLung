@@ -28,6 +28,8 @@ public class PlayerMovement : MonoBehaviour
     public float rotSpeed = 2;
     public float currentRot;
 
+    RaycastHit hit;
+
     private Rigidbody _rb;
 
     public bool isYUp = true;
@@ -35,7 +37,6 @@ public class PlayerMovement : MonoBehaviour
 
     public static Action<Quaternion> OnStopMoving;
     bool justStopped = false;
-    bool checkCalibrate = false;
     IEnumerator doCheckCalibrate;
 
     void Awake()
@@ -47,7 +48,14 @@ public class PlayerMovement : MonoBehaviour
     private void FixedUpdate()
     {
         if (movementInput != 0)
+        {
             _rb.AddForce(transform.up * movementInput * force, ForceMode.Impulse);
+            if (Physics.Raycast(transform.position, transform.up, out hit, 37.5f))
+            {
+                float distance = Vector3.Distance(transform.position, hit.point);
+                _arduino.WriteToControler("P"+distance.ToString());
+            }
+        }
         else
         {
             _rb.linearVelocity = Vector3.zero;
@@ -136,9 +144,16 @@ public class PlayerMovement : MonoBehaviour
                 StopCoroutine(doCheckCalibrate);  
         }
         Debug.Log("Recalibrating");
+        StopUpdatingScreen();
         _arduino.WriteToControler("U");
-        alreadyCalibrating = false;
         StopCoroutine(doCheckCalibrate);
+        Invoke("ReEnableWriteToControler", 5);
+    }
+
+    void ReEnableWriteToControler()
+    {
+        alreadyCalibrating = false;
+        StartUpdatingScreen();
     }
 
     IEnumerator screenRoutine;
@@ -164,7 +179,7 @@ public class PlayerMovement : MonoBehaviour
             string toWrite = "";
             if (transform.position != prevPos)
             {
-                toWrite += "Dx." + (int)transform.position.x + " y." + (int)transform.position.y;
+                toWrite += "Dx." + (int)transform.position.x * 7.5f + " y." + (int)transform.position.y * 7.5f;
 
                 prevPos = transform.position;
             }
@@ -178,5 +193,11 @@ public class PlayerMovement : MonoBehaviour
             if (toWrite != "")
                 _arduino.WriteToControler(toWrite);
         }
+    }
+
+    private void OnTriggerEnter(Collider other)
+    {
+        if (!other.CompareTag("Goal"))
+            _arduino.WriteToControler("H");
     }
 }

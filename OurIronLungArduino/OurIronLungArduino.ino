@@ -13,6 +13,10 @@ LiquidCrystal_I2C lcd(0x27,20,4);
 int buttonF = 8;
 int buttonB = 9;
 
+int ledPin = 5;
+
+int buzPin = 10;
+
 void setup() {
   Serial.begin(115200);
   Serial.print("Starting");
@@ -25,7 +29,8 @@ void setup() {
   }
   pinMode(buttonF, INPUT_PULLUP);
   pinMode(buttonB, INPUT_PULLUP);
-  pinMode(7, OUTPUT);
+  pinMode(ledPin, OUTPUT);
+  pinMode(buzPin, OUTPUT);
 
   Serial.println("Position you MPU6500 flat and don't move it - calibrating...");
   delay(1000);
@@ -75,6 +80,16 @@ void loop() {
 
     if (input[0] == 'U') {
       myMPU6500.autoOffsets();
+    }
+
+    if (input[0] == 'P') {
+      String toWrite = input;
+      toWrite.remove(0, 1);
+      ProximityLED(toWrite.toFloat());
+    }
+
+    if (input[0] == 'H') {
+      PlayHitWall();
     }
   }
   UpdateInputs();
@@ -132,5 +147,27 @@ void UpdateCompas(int heading) {
     case 7:
       lcd.print("WW-----NW-----NN");
       break;
+  }
+
+  void ProximityLED(float prox) {
+    float intensity = map(prox, 37.5f, 1, 0, 1);
+    analogWrite(ledPin, intensity);
+  }
+
+  void PlayHitWall() {
+    for (int i = 200; i <= 800; i++)
+    {
+      tone(buzPin, i);
+      delay(0.5f);
+    }
+    delay(2);
+
+    for (int i = 800; i >= 200; i--)
+    {
+      tone(buzPin, i);
+      delay(1);
+    }
+
+    tone(buzPin, 0);
   }
 }

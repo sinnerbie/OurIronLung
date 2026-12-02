@@ -35,8 +35,20 @@ public class GenerateMapTexture : MonoBehaviour
         CalculateNoise();
     }
 
+    public void NewPositions()
+    {
+        CalculateNoise();
+    }
+
+    public void NewMap()
+    {
+        xOrigin = Random.Range(0, 9999);
+        yOrigin = Random.Range(0, 9999);
+        CalculateNoise();
+    }
+
     [ContextMenu("Try")]
-    public void CalculateNoise()
+    private void CalculateNoise()
     {
         if (GameObject.Find("Wall") != null)
             DeleteAllWalls();
