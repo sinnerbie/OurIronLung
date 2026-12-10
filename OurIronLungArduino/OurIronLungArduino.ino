@@ -148,26 +148,26 @@ void UpdateCompas(int heading) {
       lcd.print("WW-----NW-----NN");
       break;
   }
+}
 
-  void ProximityLED(float prox) {
-    float intensity = map(prox, 37.5f, 1, 0, 1);
-    analogWrite(ledPin, intensity);
+void ProximityLED(float prox) {
+  float intensity = map(prox, 37.5f, 1, 0, 1);
+  analogWrite(ledPin, intensity);
+}
+
+void PlayHitWall() {
+  for (int i = 200; i <= 800; i++)
+  {
+    tone(buzPin, i);
+    delay(0.5f);
+  }
+  delay(2);
+
+  for (int i = 800; i >= 200; i--)
+  {
+    tone(buzPin, i);
+    delay(1);
   }
 
-  void PlayHitWall() {
-    for (int i = 200; i <= 800; i++)
-    {
-      tone(buzPin, i);
-      delay(0.5f);
-    }
-    delay(2);
-
-    for (int i = 800; i >= 200; i--)
-    {
-      tone(buzPin, i);
-      delay(1);
-    }
-
-    tone(buzPin, 0);
-  }
+  tone(buzPin, 0);
 }
