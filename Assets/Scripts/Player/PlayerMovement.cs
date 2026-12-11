@@ -53,7 +53,8 @@ public class PlayerMovement : MonoBehaviour
             if (Physics.Raycast(transform.position, transform.up, out hit, 37.5f))
             {
                 float distance = Vector3.Distance(transform.position, hit.point);
-                _arduino.WriteToControler("P"+distance.ToString());
+                if (!usingTemps)
+                    _arduino.WriteToControler("P"+distance.ToString());
             }
         }
         else
@@ -195,9 +196,12 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
-    private void OnTriggerEnter(Collider other)
+    private void OnCollisionEnter(Collision other)
     {
-        if (!other.CompareTag("Goal"))
-            _arduino.WriteToControler("H");
+        if (!other.gameObject.CompareTag("Goal"))
+        {
+            if (!usingTemps)
+                _arduino.WriteToControler("H");
+        }
     }
 }

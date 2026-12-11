@@ -151,7 +151,7 @@ void UpdateCompas(int heading) {
 }
 
 void ProximityLED(float prox) {
-  float intensity = map(prox, 37.5f, 1, 0, 1);
+  float intensity = map(prox, 37.5f, 3, 0, 1);
   analogWrite(ledPin, intensity);
 }
 
